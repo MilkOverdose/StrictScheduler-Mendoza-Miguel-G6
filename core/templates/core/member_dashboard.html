@@ -2,14 +2,12 @@
 {% block content %}
 <h2>Member Dashboard</h2>
 <p>Welcome, {{ user.username }}! (Role: {{ user.get_role_display }})</p>
-<ul>
-    <li>Browse Catalog / Services</li>
-    <li>View My Activity</li>
-</ul>
+<p style="color: #4b5563;">Organize your personal goals and track your daily routines from earliest to latest.</p>
 
-<a href="{% url 'goal_list' %}">Manage Goals</a>
-<a href="{% url 'goal_create' %}">+ Create Goal</a>
-<a href="{% url 'routine_list' %}">Manage Routines</a>
-<a href="{% url 'routine_create' %}">+ Create Routine</a>
-
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+  <a class="btn" href="{% url 'goal_list' %}">Manage Goals</a>
+  <a class="btn btn-success" href="{% url 'goal_create' %}">+ Create Goal</a>
+  <a class="btn btn-secondary" href="{% url 'routine_list' %}">Manage Routines</a>
+  <a class="btn btn-success" href="{% url 'routine_create' %}">+ Create Routine</a>
+</div>
 {% endblock %}

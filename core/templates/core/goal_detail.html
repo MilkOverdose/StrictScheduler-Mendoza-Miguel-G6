@@ -4,27 +4,31 @@
 <p>
   <strong>Category:</strong> {{ goal.get_category_display }} |
   <strong>Target Date:</strong> {{ goal.target_date }} |
-  <strong>Status:</strong> {{ goal.get_status_display }}
+  <strong>Status:</strong> {{ goal.get_status_display }} |
+  <strong>Today's Progress:</strong>
+  <progress value="{{ goal.progress_percentage }}" max="100" style="width: 100px; height: 14px; vertical-align: middle;"></progress>
+  {{ goal.progress_percentage }}%
 </p>
 {% if goal.description %}
-  <p>{{ goal.description }}</p>
+  <p style="color: #4b5563;">{{ goal.description }}</p>
 {% endif %}
 
-<p>
-  <a href="{% url 'routine_create' %}">+ Add Routine</a> |
-  <a href="{% url 'goal_update' goal.pk %}">Edit Goal</a> |
-  <a href="{% url 'goal_list' %}">&larr; Back to Goals</a>
+<p style="display: flex; gap: 8px; flex-wrap: wrap;">
+  <a class="btn" href="{% url 'routine_create' %}">+ Add Routine</a>
+  <a class="btn btn-secondary" href="{% url 'goal_update' goal.pk %}">Edit Goal</a>
+  <a class="btn btn-secondary" href="{% url 'goal_list' %}">&larr; Back to Goals</a>
 </p>
 
 <h3>Daily Routine Schedule (Earliest to Latest)</h3>
 {% if routines %}
-  <table border="1" cellpadding="8" cellspacing="0">
+  <table>
     <thead>
       <tr>
         <th>Time Slot</th>
         <th>Routine</th>
         <th>Frequency</th>
         <th>Status</th>
+        <th>Today</th>
         <th>Notes</th>
         <th>Actions</th>
       </tr>
@@ -36,16 +40,30 @@
         <td>{{ routine.title }}</td>
         <td>{{ routine.get_frequency_display }}</td>
         <td>{% if routine.is_active %}Active{% else %}Inactive{% endif %}</td>
-        <td>{{ routine.notes|default:"—" }}</td>
         <td>
-          <a href="{% url 'routine_update' routine.pk %}">Edit</a> |
-          <a href="{% url 'routine_delete' routine.pk %}">Delete</a>
+          {% if routine.user == request.user %}
+            <form method="post" action="{% url 'routine_toggle_complete' routine.pk %}" style="display: inline;">
+              {% csrf_token %}
+              {% if routine.id in completed_ids %}
+                <button type="submit" class="btn btn-success">Done Today ✓</button>
+              {% else %}
+                <button type="submit" class="btn btn-secondary">Mark Done</button>
+              {% endif %}
+            </form>
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        <td>{{ routine.notes|default:"—" }}</td>
+        <td style="white-space: nowrap;">
+          <a class="btn" href="{% url 'routine_update' routine.pk %}">Edit</a>
+          <a class="btn btn-danger" href="{% url 'routine_delete' routine.pk %}">Delete</a>
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 {% else %}
-  <p>No routines scheduled for this goal yet. <a href="{% url 'routine_create' %}">Add one now</a>.</p>
+  <p>No routines scheduled for this goal yet. <a class="btn" href="{% url 'routine_create' %}">Add one now</a></p>
 {% endif %}
 {% endblock %}

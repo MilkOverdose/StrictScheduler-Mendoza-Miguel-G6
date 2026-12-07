@@ -4,10 +4,10 @@
 <p><strong>Username:</strong> {{ user.username }}</p>
 <p><strong>Role:</strong> {{ user.get_role_display }}</p>
 
-<h3>Update Details</h3>
+<h3 style="margin-top: 20px;">Update Details</h3>
 <form method="POST">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Save Changes</button>
+    <button type="submit" class="btn btn-success">Save Changes</button>
 </form>
 {% endblock %}
