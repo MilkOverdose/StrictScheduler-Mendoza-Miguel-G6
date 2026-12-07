@@ -2,9 +2,54 @@
 {% block content %}
 <h2>Admin Dashboard</h2>
 <p>Welcome, {{ user.username }}! (Role: {{ user.get_role_display }})</p>
-<ul>
-    <li>Manage System Users</li>
-    <li>View System Reports</li>
-    <li>Configure Settings</li>
-</ul>
+
+<div class="stats-grid">
+  <div class="stat-card">Total Users<span>{{ total_users }}</span></div>
+  <div class="stat-card">Total Goals<span>{{ total_goals }}</span></div>
+  <div class="stat-card">Active Goals<span>{{ active_goals }}</span></div>
+  <div class="stat-card">Total Routines<span>{{ total_routines }}</span></div>
+  <div class="stat-card">Check-ins Today<span>{{ completions_today }}</span></div>
+</div>
+
+<p style="display: flex; gap: 8px; flex-wrap: wrap;">
+  <a class="btn" href="{% url 'goal_list' %}">View All Users' Goals</a>
+  <a class="btn btn-secondary" href="{% url 'routine_list' %}">View All Users' Routines</a>
+</p>
+
+<form method="get" style="margin: 16px 0; display: flex; gap: 8px; flex-wrap: wrap;">
+  <input type="text" name="q" value="{{ search_query }}" placeholder="Filter goals by username...">
+  <button type="submit" class="btn">Filter</button>
+  {% if search_query %}<a class="btn btn-secondary" href="{% url 'admin_dashboard' %}">Reset</a>{% endif %}
+</form>
+
+<h3>System-Wide Goals</h3>
+<table>
+  <thead>
+    <tr>
+      <th>User</th>
+      <th>Goal</th>
+      <th>Category</th>
+      <th>Target Date</th>
+      <th>Today's Progress</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for goal in recent_goals %}
+    <tr>
+      <td>{{ goal.user.username }}</td>
+      <td><a href="{% url 'goal_detail' goal.pk %}"><strong>{{ goal.title }}</strong></a></td>
+      <td>{{ goal.get_category_display }}</td>
+      <td>{{ goal.target_date }}</td>
+      <td>
+        <progress value="{{ goal.progress_percentage }}" max="100" style="width: 80px; height: 14px; vertical-align: middle;"></progress>
+        <small>{{ goal.progress_percentage }}%</small>
+      </td>
+      <td>{{ goal.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No goals found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

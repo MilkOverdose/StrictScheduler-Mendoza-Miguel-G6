@@ -1,21 +1,22 @@
 {% extends 'core/base.html' %}
 {% block content %}
 <h2>{% if is_admin %}All Users' Routines{% else %}My Routines{% endif %}</h2>
-<p>
-  <a href="{% url 'routine_create' %}">+ New Routine</a> |
-  <a href="{% url 'goal_list' %}">View Goals</a>
+<p style="display: flex; gap: 8px; flex-wrap: wrap;">
+  <a class="btn" href="{% url 'routine_create' %}">+ New Routine</a>
+  <a class="btn btn-secondary" href="{% url 'goal_list' %}">View Goals</a>
 </p>
 
 {% if routines %}
-  <table border="1" cellpadding="8" cellspacing="0">
+  <table>
     <thead>
       <tr>
         {% if is_admin %}<th>User</th>{% endif %}
+        <th>Time Slot</th>
         <th>Routine</th>
         <th>Linked Goal</th>
         <th>Frequency</th>
-        <th>Time Slot</th>
         <th>Status</th>
+        <th>Today</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -23,20 +24,37 @@
       {% for routine in routines %}
       <tr>
         {% if is_admin %}<td>{{ routine.user.username }}</td>{% endif %}
-        <td><strong>{{ routine.title }}</strong><br><small>{{ routine.notes }}</small></td>
-        <td>{{ routine.goal.title }}</td>
+        <td><strong>{{ routine.start_time|time:"g:i A" }} – {{ routine.end_time|time:"g:i A" }}</strong></td>
+        <td>
+          <strong>{{ routine.title }}</strong>
+          {% if routine.notes %}<br><small style="color: #6b7280;">{{ routine.notes }}</small>{% endif %}
+        </td>
+        <td><a href="{% url 'goal_detail' routine.goal.pk %}">{{ routine.goal.title }}</a></td>
         <td>{{ routine.get_frequency_display }}</td>
-        <td>{{ routine.start_time|time:"H:i" }} – {{ routine.end_time|time:"H:i" }}</td>
         <td>{% if routine.is_active %}Active{% else %}Inactive{% endif %}</td>
         <td>
-          <a href="{% url 'routine_update' routine.pk %}">Edit</a> |
-          <a href="{% url 'routine_delete' routine.pk %}">Delete</a>
+          {% if routine.user == request.user %}
+            <form method="post" action="{% url 'routine_toggle_complete' routine.pk %}" style="display: inline;">
+              {% csrf_token %}
+              {% if routine.id in completed_ids %}
+                <button type="submit" class="btn btn-success">Done Today ✓</button>
+              {% else %}
+                <button type="submit" class="btn btn-secondary">Mark Done</button>
+              {% endif %}
+            </form>
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        <td style="white-space: nowrap;">
+          <a class="btn" href="{% url 'routine_update' routine.pk %}">Edit</a>
+          <a class="btn btn-danger" href="{% url 'routine_delete' routine.pk %}">Delete</a>
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 {% else %}
-  <p>No routines found yet. <a href="{% url 'routine_create' %}">Create your first routine</a>.</p>
+  <p>No routines found yet. <a class="btn" href="{% url 'routine_create' %}">Create your first routine</a></p>
 {% endif %}
 {% endblock %}

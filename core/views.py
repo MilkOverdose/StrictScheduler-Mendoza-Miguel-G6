@@ -72,6 +72,86 @@ def is_admin_user(user):
     role = str(getattr(user, 'role', '')).upper()
     return user.is_superuser or user.is_staff or role == 'ADMIN'
 
+@login_required
+def routine_toggle_complete(request, pk):
+    routine = get_object_or_404(Routine, pk=pk, user=request.user)
+    today = timezone.localdate()
+    log, created = RoutineLog.objects.get_or_create(
+        routine=routine,
+        user=request.user,
+        completed_date=today
+    )
+    if not created:
+        log.delete()
+        messages.info(request, f"Unmarked '{routine.title}' for today.")
+    else:
+        messages.success(request, f"Completed '{routine.title}' for today!")
+    return redirect(request.META.get('HTTP_REFERER', 'routine_list'))
+
+
+@login_required
+def goal_detail(request, pk):
+    if is_admin_user(request.user):
+        goal = get_object_or_404(Goal, pk=pk)
+    else:
+        goal = get_object_or_404(Goal, pk=pk, user=request.user)
+    routines = goal.routines.all().order_by('start_time')
+    completed_ids = set(
+        RoutineLog.objects.filter(
+            user=goal.user,
+            completed_date=timezone.localdate()
+        ).values_list('routine_id', flat=True)
+    )
+    return render(request, 'core/goal_detail.html', {
+        'goal': goal,
+        'routines': routines,
+        'completed_ids': completed_ids,
+        'is_admin': is_admin_user(request.user),
+    })
+
+
+@login_required
+def routine_list(request):
+    if is_admin_user(request.user):
+        routines = Routine.objects.select_related('user', 'goal').all()
+    else:
+        routines = Routine.objects.filter(user=request.user).select_related('goal')
+    completed_ids = set(
+        RoutineLog.objects.filter(
+            user=request.user,
+            completed_date=timezone.localdate()
+        ).values_list('routine_id', flat=True)
+    )
+    return render(request, 'core/routine_list.html', {
+        'routines': routines,
+        'completed_ids': completed_ids,
+        'is_admin': is_admin_user(request.user),
+    })
+
+
+@login_required
+def admin_dashboard(request):
+    if not is_admin_user(request.user):
+        messages.error(request, "Access denied.")
+        return redirect('member_dashboard')
+
+    query = request.GET.get('q', '').strip()
+    goals_qs = Goal.objects.select_related('user').order_by('-created_at')
+    if query:
+        goals_qs = goals_qs.filter(user__username__icontains=query)
+
+    context = {
+        'total_users': User.objects.count(),
+        'total_goals': Goal.objects.count(),
+        'active_goals': Goal.objects.filter(status='ACTIVE').count(),
+        'total_routines': Routine.objects.count(),
+        'completions_today': RoutineLog.objects.filter(completed_date=timezone.localdate()).count(),
+        'recent_goals': goals_qs[:15],
+        'search_query': query,
+    }
+    return render(request, 'core/admin_dashboard.html', context)
+
+
 
 # ================= GOAL CRUD =================
 

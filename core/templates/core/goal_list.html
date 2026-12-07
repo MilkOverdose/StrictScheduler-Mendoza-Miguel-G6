@@ -1,19 +1,20 @@
 {% extends 'core/base.html' %}
 {% block content %}
 <h2>{% if is_admin %}All Users' Goals{% else %}My Goals{% endif %}</h2>
-<p>
-  <a href="{% url 'goal_create' %}">+ New Goal</a> |
-  <a href="{% url 'routine_list' %}">View All Routines</a>
+<p style="display: flex; gap: 8px; flex-wrap: wrap;">
+  <a class="btn" href="{% url 'goal_create' %}">+ New Goal</a>
+  <a class="btn btn-secondary" href="{% url 'routine_list' %}">View All Routines</a>
 </p>
 
 {% if goals %}
-  <table border="1" cellpadding="8" cellspacing="0">
+  <table>
     <thead>
       <tr>
         {% if is_admin %}<th>User</th>{% endif %}
         <th>Title</th>
         <th>Category</th>
         <th>Target Date</th>
+        <th>Today's Progress</th>
         <th>Status</th>
         <th>Schedule</th>
         <th>Actions</th>
@@ -25,23 +26,29 @@
         {% if is_admin %}<td>{{ goal.user.username }}</td>{% endif %}
         <td>
           <a href="{% url 'goal_detail' goal.pk %}"><strong>{{ goal.title }}</strong></a>
-          <br><small>{{ goal.description }}</small>
+          {% if goal.description %}<br><small style="color: #6b7280;">{{ goal.description }}</small>{% endif %}
         </td>
         <td>{{ goal.get_category_display }}</td>
         <td>{{ goal.target_date }}</td>
+        <td>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ goal.progress_percentage }}%;"></div>
+          </div>
+          <small>{{ goal.progress_percentage }}%</small>
+        </td>
         <td>{{ goal.get_status_display }}</td>
         <td>
-          <a href="{% url 'goal_detail' goal.pk %}">View Routines ({{ goal.routines.count }})</a>
+          <a class="btn btn-secondary" href="{% url 'goal_detail' goal.pk %}">Routines ({{ goal.routines.count }})</a>
         </td>
-        <td>
-          <a href="{% url 'goal_update' goal.pk %}">Edit</a> |
-          <a href="{% url 'goal_delete' goal.pk %}">Delete</a>
+        <td style="white-space: nowrap;">
+          <a class="btn" href="{% url 'goal_update' goal.pk %}">Edit</a>
+          <a class="btn btn-danger" href="{% url 'goal_delete' goal.pk %}">Delete</a>
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 {% else %}
-  <p>No goals found yet. <a href="{% url 'goal_create' %}">Create your first goal</a>.</p>
+  <p>No goals found yet. <a class="btn" href="{% url 'goal_create' %}">Create your first goal</a></p>
 {% endif %}
 {% endblock %}
