@@ -54,7 +54,7 @@ python manage.py test
 
 ## Deployment
 
-**Live site:** https://strict-scheduler.onrender.com/  
+**Live site:** https://strict-scheduler.onrender.com/ 
 **Repository:** https://github.com/MilkOverdose/StrictScheduler-Mendoza-Miguel-G6.git
 
 > Hosted on Render's free tier — the first load after inactivity can take ~30–60 seconds.
@@ -76,8 +76,8 @@ The member account has 3 sample goals with routines for demonstrating the Core F
 4. Added custom 404/500 handlers and a `seed_demo` management command for demo data.
 5. Merged `deploy/production-settings` → `develop` → `main` via Pull Requests.
 6. Created a **Web Service** on Render from the `main` branch:
-   - Build command: `build.sh`
+   - Build command: `./build.sh`
    - Start command: `gunicorn config.wsgi:application`
-   - Environment variables: `SECRET_KEY`, `DEBUG=False`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `PYTHON_VERSION`
-7. Ran `Ran python manage.py seed_demo locally against the hosted Supabase database to create the test accounts and sample data` in the Render Shell to create test accounts and sample data.
+   - Environment variables: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `PYTHON_VERSION`
+7. Ran `python manage.py seed_demo` from my laptop (with `.env` pointing at the Supabase database) to create the test accounts and sample data.
 8. Verified in an incognito window: HTTPS, login for both roles, core feature, and the custom 404 page.
