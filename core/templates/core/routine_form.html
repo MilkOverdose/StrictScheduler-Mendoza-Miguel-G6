@@ -4,7 +4,9 @@
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Save Routine</button>
-  <a href="{% url 'routine_list' %}">Cancel</a>
+  <div style="display: flex; gap: 8px; margin-top: 16px;">
+    <button type="submit" class="btn btn-success">Save Routine</button>
+    <a class="btn btn-secondary" href="{% url 'routine_list' %}">Cancel</a>
+  </div>
 </form>
 {% endblock %}

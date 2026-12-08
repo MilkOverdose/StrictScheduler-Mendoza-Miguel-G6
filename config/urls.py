@@ -26,6 +26,7 @@ urlpatterns = [
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
     path('dashboard/member/', views.member_dashboard, name='member_dashboard'),
     path('profile/', views.profile_view, name='profile'),
+    path('routines/<int:pk>/toggle/', views.routine_toggle_complete, name='routine_toggle_complete'),
 
         # Goals
     path('goals/', views.goal_list, name='goal_list'),

@@ -4,7 +4,9 @@
 <form method="post">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Save Goal</button>
-  <a href="{% url 'goal_list' %}">Cancel</a>
+  <div style="display: flex; gap: 8px; margin-top: 16px;">
+    <button type="submit" class="btn btn-success">Save Goal</button>
+    <a class="btn btn-secondary" href="{% url 'goal_list' %}">Cancel</a>
+  </div>
 </form>
 {% endblock %}
