@@ -300,3 +300,12 @@ def routine_delete(request, pk):
         messages.success(request, "Routine deleted successfully!")
         return redirect('routine_list')
     return render(request, 'core/confirm_delete.html', {'object': routine, 'type': 'Routine', 'cancel_url': 'routine_list'})
+
+
+# ---- Custom error pages (used when DEBUG = False) ----
+def custom_404(request, exception=None):
+    return render(request, 'core/404.html', status=404)
+
+
+def custom_500(request):
+    return render(request, 'core/500.html', status=500)
