@@ -5,6 +5,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 from .forms import RegisterForm, ProfileUpdateForm
 from .models import Goal, Routine
 from .forms import GoalForm, RoutineForm
