@@ -4,7 +4,7 @@ A Django web application designed to help users—especially students—plan per
 
 ## Core Feature: Goal & Routine Creation
 
-* **Goal Management (CRUD):** Members can create, view, edit, and delete personal Goals with a title, description, category (`ACADEMIC`, `HEALTH`, `CAREER`, `PERSONAL`), target date, and status (`ACTIVE`, `COMPLETED`, `PAUSED`).
+* **Goal Management (CRUD):** Members can create, view, edit, and delete personal Goals with a title, description, category (`ACADEMIC`, `FITNESS`, `WORK`, `PERSONAL`), target date, and status (`ACTIVE`, `COMPLETED`, `PAUSED`).
 * **Routine Scheduling (CRUD):** Members can attach time-bound daily or weekly Routines (`start_time`, `end_time`, frequency, notes) to any of their active Goals and view them in a chronological schedule.
 * **Daily Check-ins & Progress Tracking:** Members can mark routines completed for the current day (`RoutineLog`), automatically updating the parent Goal's completion progress bar.
 * **Role-Based Access Control:**
@@ -54,8 +54,8 @@ python manage.py test
 
 ## Deployment
 
-**Live site:** https://YOUR-APP.onrender.com  
-**Repository:** https://github.com/YOUR-USERNAME/StrictScheduler-Mendoza-Miguel-G6
+**Live site:** https://strict-scheduler.onrender.com/ 
+**Repository:** https://github.com/MilkOverdose/StrictScheduler-Mendoza-Miguel-G6.git
 
 > Hosted on Render's free tier — the first load after inactivity can take ~30–60 seconds.
 
