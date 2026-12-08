@@ -5,15 +5,15 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.utils import timezone
-from django.db import transaction
+from .forms import RegisterForm, ProfileUpdateForm
+from .models import Goal, Routine
+from .forms import GoalForm, RoutineForm
+from django.contrib.auth import get_user_model
+from .models import Goal, Routine, RoutineLog
+from django.views.decorators.http import require_POST
 
-from .forms import RegisterForm, ProfileUpdateForm, GoalForm, RoutineForm
-from .models import User, Goal, Routine, RoutineLog
 
-
-def is_admin_user(user):
-    role = str(getattr(user, 'role', '')).upper()
-    return user.is_superuser or user.is_staff or role == 'ADMIN'
+User = get_user_model()
 
 
 def register_view(request):
@@ -101,9 +101,18 @@ def profile_view(request):
 # ================= GOAL CRUD =================
 
 @login_required
-def goal_list(request):
-    if is_admin_user(request.user):
-        goals = Goal.objects.select_related('user').prefetch_related('routines').all()
+@require_POST
+def routine_toggle_complete(request, pk):
+    routine = get_object_or_404(Routine, pk=pk, user=request.user)
+    today = timezone.localdate()
+    log, created = RoutineLog.objects.get_or_create(
+        routine=routine,
+        user=request.user,
+        completed_date=today
+    )
+    if not created:
+        log.delete()
+        messages.info(request, f"Unmarked '{routine.title}' for today.")
     else:
         goals = Goal.objects.filter(user=request.user).prefetch_related('routines')
     return render(request, 'core/goal_list.html', {
