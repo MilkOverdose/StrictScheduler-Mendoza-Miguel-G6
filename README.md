@@ -1,6 +1,6 @@
 # StrictScheduler
 
-A Django web application designed to help users—especially students—plan personal goals, structure daily routines chronologically, and track daily completion without distraction.
+A Django web application designed to help users especially students plan personal goals, structure daily routines chronologically, and track daily completion without distraction.
 
 ## Core Feature: Goal & Routine Creation
 
