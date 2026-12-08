@@ -9,7 +9,7 @@ class RegisterForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'first_name', 'last_name', 'role', 'contact_number']
+        fields = ['username', 'email', 'first_name', 'last_name', 'contact_number']  # role is never user-selectable; defaults to MEMBER
 
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:
@@ -30,12 +30,6 @@ class GoalForm(forms.ModelForm):
             # Allow saving edits to existing goals if the target_date wasn't changed
             if not self.instance.pk or self.instance.target_date != target_date:
                 raise forms.ValidationError("Target date cannot be in the past.")
-        return target_date
-
-    def clean_target_date(self):
-        target_date = self.cleaned_data.get('target_date')
-        if target_date and target_date < timezone.localdate():
-            raise forms.ValidationError("Target date cannot be in the past.")
         return target_date
 
 

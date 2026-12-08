@@ -170,3 +170,19 @@ class StrictSchedulerHardeningTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(RoutineLog.objects.filter(routine=self.routine_a).count(), 1)
         self.assertEqual(self.goal_a.progress_percentage, 100)
+
+
+class ExtraHardeningTests(TestCase):
+    def test_registration_cannot_create_admin(self):
+        self.client.post('/register/', {
+            'username': 'sneaky', 'email': 's@example.com',
+            'password1': 'Str0ngPass!234', 'password2': 'Str0ngPass!234',
+            'role': 'ADMIN',
+        })
+        u = User.objects.get(username='sneaky')
+        self.assertEqual(u.role, 'MEMBER')
+
+    def test_unknown_url_renders_custom_404(self):
+        response = self.client.get('/does-not-exist/')
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'Return to StrictScheduler', status_code=404)
