@@ -3,6 +3,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from .models import Goal, Routine, RoutineLog
+from datetime import date, time, timedelta
+from django.utils import timezone
 
 User = get_user_model()
 
@@ -77,7 +79,7 @@ class StrictSchedulerHardeningTests(TestCase):
     # 3. Invalid Goal Creation (Past Target Date)
     def test_create_goal_rejects_past_target_date(self):
         self.client.login(username='member_a', password='StrongPassword123!')
-        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
         response = self.client.post(reverse('goal_create'), {
             'title': 'Past Goal',
             'description': 'Should fail validation',
