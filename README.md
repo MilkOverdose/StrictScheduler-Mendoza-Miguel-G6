@@ -50,3 +50,34 @@ Run the automated test suite in `core/tests.py` covering form validation, time-s
 ```bash
 python manage.py test
 ```
+
+
+## Deployment
+
+**Live site:** https://YOUR-APP.onrender.com  
+**Repository:** https://github.com/YOUR-USERNAME/StrictScheduler-Mendoza-Miguel-G6
+
+> Hosted on Render's free tier — the first load after inactivity can take ~30–60 seconds.
+
+### Test Accounts (test passwords only)
+
+| Role   | Username      | Password         |
+|--------|---------------|------------------|
+| Admin  | `admin_demo`  | `AdminTest123!`  |
+| Member | `member_demo` | `MemberTest123!` |
+
+The member account has 3 sample goals with routines for demonstrating the Core Feature (Goal & Routine Creation).
+
+### Deployment Steps
+
+1. Created a hosted PostgreSQL database on **Supabase** and copied the *Session pooler* connection details (IPv4-compatible).
+2. Prepared production settings: `DEBUG` off by default, `SECRET_KEY` and DB credentials read from environment variables, `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` configured, WhiteNoise for static files, secure cookies.
+3. Added `requirements.txt` (UTF-8, with `gunicorn`, `whitenoise`, `psycopg`) and `build.sh` (`pip install`, `collectstatic`, `migrate`).
+4. Added custom 404/500 handlers and a `seed_demo` management command for demo data.
+5. Merged `deploy/production-settings` → `develop` → `main` via Pull Requests.
+6. Created a **Web Service** on Render from the `main` branch:
+   - Build command: `./build.sh`
+   - Start command: `gunicorn config.wsgi:application`
+   - Environment variables: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `PYTHON_VERSION`
+7. Ran `python manage.py seed_demo` in the Render Shell to create test accounts and sample data.
+8. Verified in an incognito window: HTTPS, login for both roles, core feature, and the custom 404 page.
