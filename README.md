@@ -4,7 +4,7 @@ A Django web application designed to help users—especially students—plan per
 
 ## Core Feature: Goal & Routine Creation
 
-* **Goal Management (CRUD):** Members can create, view, edit, and delete personal Goals with a title, description, category (`ACADEMIC`, `HEALTH`, `CAREER`, `PERSONAL`), target date, and status (`ACTIVE`, `COMPLETED`, `PAUSED`).
+* **Goal Management (CRUD):** Members can create, view, edit, and delete personal Goals with a title, description, category (`ACADEMIC`, `FITNESS`, `WORK`, `PERSONAL`), target date, and status (`ACTIVE`, `COMPLETED`, `PAUSED`).
 * **Routine Scheduling (CRUD):** Members can attach time-bound daily or weekly Routines (`start_time`, `end_time`, frequency, notes) to any of their active Goals and view them in a chronological schedule.
 * **Daily Check-ins & Progress Tracking:** Members can mark routines completed for the current day (`RoutineLog`), automatically updating the parent Goal's completion progress bar.
 * **Role-Based Access Control:**
@@ -54,8 +54,8 @@ python manage.py test
 
 ## Deployment
 
-**Live site:** https://YOUR-APP.onrender.com  
-**Repository:** https://github.com/YOUR-USERNAME/StrictScheduler-Mendoza-Miguel-G6
+**Live site:** https://strict-scheduler.onrender.com/  
+**Repository:** https://github.com/MilkOverdose/StrictScheduler-Mendoza-Miguel-G6.git
 
 > Hosted on Render's free tier — the first load after inactivity can take ~30–60 seconds.
 
@@ -76,8 +76,8 @@ The member account has 3 sample goals with routines for demonstrating the Core F
 4. Added custom 404/500 handlers and a `seed_demo` management command for demo data.
 5. Merged `deploy/production-settings` → `develop` → `main` via Pull Requests.
 6. Created a **Web Service** on Render from the `main` branch:
-   - Build command: `./build.sh`
+   - Build command: `build.sh`
    - Start command: `gunicorn config.wsgi:application`
-   - Environment variables: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `PYTHON_VERSION`
-7. Ran `python manage.py seed_demo` in the Render Shell to create test accounts and sample data.
+   - Environment variables: `SECRET_KEY`, `DEBUG=False`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `PYTHON_VERSION`
+7. Ran `Ran python manage.py seed_demo locally against the hosted Supabase database to create the test accounts and sample data` in the Render Shell to create test accounts and sample data.
 8. Verified in an incognito window: HTTPS, login for both roles, core feature, and the custom 404 page.
