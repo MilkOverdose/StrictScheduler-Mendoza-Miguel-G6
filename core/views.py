@@ -9,6 +9,13 @@ from django.utils import timezone
 from .forms import RegisterForm, ProfileUpdateForm
 from .models import Goal, Routine
 from .forms import GoalForm, RoutineForm
+from django.contrib.auth import get_user_model
+from .models import Goal, Routine, RoutineLog
+from django.views.decorators.http import require_POST
+
+
+User = get_user_model()
+
 
 def register_view(request):
     if request.method == 'POST':
@@ -74,6 +81,7 @@ def is_admin_user(user):
     return user.is_superuser or user.is_staff or role == 'ADMIN'
 
 @login_required
+@require_POST
 def routine_toggle_complete(request, pk):
     routine = get_object_or_404(Routine, pk=pk, user=request.user)
     today = timezone.localdate()
